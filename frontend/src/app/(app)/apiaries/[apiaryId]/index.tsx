@@ -1,9 +1,11 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { BigButton, ListRow, Loading, Muted, Screen, SectionTitle } from '@/components/ui';
 import { useApiary } from '@/features/apiaries/apiaries';
 import { useColoniesAt } from '@/features/colonies/colonies';
 import { useI18n } from '@/i18n';
+import { colors, font, touch } from '@/theme/tokens';
 
 /** One apiary: the hives placed here now. */
 export default function ApiaryScreen() {
@@ -16,8 +18,27 @@ export default function ApiaryScreen() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: apiary?.name ?? '' }} />
+      <Stack.Screen
+        options={{
+          title: apiary?.name ?? '',
+          headerRight: () => (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t.common.edit}
+              onPress={() =>
+                router.push({ pathname: '/apiaries/[apiaryId]/edit', params: { apiaryId } })
+              }
+              style={styles.headerButton}
+            >
+              <Text style={styles.headerText}>{t.common.edit}</Text>
+            </Pressable>
+          ),
+        }}
+      />
       {apiary ? <Muted>{t.apiaries.kinds[apiary.kind] ?? apiary.kind}</Muted> : null}
+      {apiary?.lat !== null && apiary?.lng !== null && apiary ? (
+        <Muted>{`${apiary.lat.toFixed(4)}, ${apiary.lng.toFixed(4)}`}</Muted>
+      ) : null}
       {apiary?.notes ? <Muted>{apiary.notes}</Muted> : null}
 
       <SectionTitle>{t.colonies.hivesHere}</SectionTitle>
@@ -42,3 +63,8 @@ export default function ApiaryScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  headerButton: { minWidth: touch.min, minHeight: touch.min, alignItems: 'center', justifyContent: 'center' },
+  headerText: { fontSize: font.body, fontWeight: '700', color: colors.text },
+});

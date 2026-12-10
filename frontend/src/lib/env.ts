@@ -16,4 +16,5 @@ export const env = {
   supabaseKey: required('EXPO_PUBLIC_SUPABASE_KEY', process.env.EXPO_PUBLIC_SUPABASE_KEY),
   powersyncUrl: required('EXPO_PUBLIC_POWERSYNC_URL', process.env.EXPO_PUBLIC_POWERSYNC_URL),
   apiUrl: required('EXPO_PUBLIC_API_URL', process.env.EXPO_PUBLIC_API_URL),
+  mapStyleUrl: process.env.EXPO_PUBLIC_MAP_STYLE_URL?.trim() || null,
 } as const;

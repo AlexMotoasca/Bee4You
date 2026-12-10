@@ -6,6 +6,7 @@ import { newId, nowIso } from '@/lib/ids';
 export type ColonyMode = 'stationary' | 'migratory';
 export const COLONY_MODES: readonly ColonyMode[] = ['stationary', 'migratory'];
 export type ColonyStatus = 'active' | 'dead' | 'sold' | 'merged';
+export const COLONY_STATUSES: readonly ColonyStatus[] = ['active', 'dead', 'sold', 'merged'];
 
 export type ColonyListRow = { id: string; label: string; number: number | null; status: ColonyStatus };
 
@@ -28,13 +29,15 @@ export type ColonyRow = {
   number: number | null;
   mode: ColonyMode;
   status: ColonyStatus;
+  queen_year: number | null;
+  notes: string | null;
   apiary_id: string | null;
   apiary_name: string | null;
 };
 
 export function useColony(colonyId: string) {
   const result = useQuery<ColonyRow>(
-    `SELECT c.id, c.label, c.number, c.mode, c.status,
+    `SELECT c.id, c.label, c.number, c.mode, c.status, c.queen_year, c.notes,
             p.apiary_id AS apiary_id, a.name AS apiary_name
        FROM colonies c
        LEFT JOIN colony_placements p
@@ -109,25 +112,81 @@ export async function createColony(userId: string, input: NewColony): Promise<st
   return colonyId;
 }
 
+export type UpdateColony = {
+  label: string;
+  number: number | null;
+  mode: ColonyMode;
+  status: ColonyStatus;
+  queenYear: number | null;
+  notes: string | null;
+};
+
+export async function updateColony(colonyId: string, input: UpdateColony): Promise<void> {
+  const now = nowIso();
+  await db.execute(
+    `UPDATE colonies
+        SET label = ?, number = ?, mode = ?, status = ?, queen_year = ?, notes = ?,
+            updated_at = ?, client_updated_at = ?
+      WHERE id = ? AND deleted_at IS NULL`,
+    [
+      input.label.trim(),
+      input.number,
+      input.mode,
+      input.status,
+      input.queenYear,
+      input.notes?.trim() || null,
+      now,
+      now,
+      colonyId,
+    ],
+  );
+}
+
+/** Soft-delete the colony (FrontendArchitect.md §4.2). */
+export async function deleteColony(colonyId: string): Promise<void> {
+  const now = nowIso();
+  await db.execute(
+    `UPDATE colonies SET deleted_at = ?, updated_at = ?, client_updated_at = ?
+      WHERE id = ? AND deleted_at IS NULL`,
+    [now, now, now, colonyId],
+  );
+}
+
 /**
  * A move = close the open placement + open a new one, in one transaction
  * (FrontendArchitect.md §4.2). The server sorts out moves made offline on two phones.
  */
-export async function moveColony(userId: string, colonyId: string, toApiaryId: string): Promise<void> {
+export async function moveColony(
+  userId: string,
+  colonyId: string,
+  toApiaryId: string,
+  movedAt?: string,
+): Promise<void> {
   const now = nowIso();
+  const effectiveAt = movedAt ?? now;
   await db.writeTransaction(async (tx) => {
     await tx.execute(
       `UPDATE colony_placements SET ended_at = ?, updated_at = ?, client_updated_at = ?
         WHERE colony_id = ? AND ended_at IS NULL AND deleted_at IS NULL`,
-      [now, now, now, colonyId],
+      [effectiveAt, now, now, colonyId],
     );
     await tx.execute(
       `INSERT INTO colony_placements (id, owner_id, colony_id, apiary_id, started_at, created_at,
                                       updated_at, client_updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [newId(), userId, colonyId, toApiaryId, now, now, now, now],
+      [newId(), userId, colonyId, toApiaryId, effectiveAt, now, now, now],
     );
   });
+}
+
+/** Parse optional queen year: '' -> null, 1990..2100 -> number, invalid -> undefined. */
+export function parseQueenYear(raw: string): number | null | undefined {
+  const value = raw.trim();
+  if (!value) return null;
+  if (!/^\d{4}$/.test(value)) return undefined;
+  const year = Number.parseInt(value, 10);
+  if (year < 1990 || year > 2100) return undefined;
+  return year;
 }
 
 /** Parse the optional hive number field: '' -> null, '12' -> 12, invalid -> undefined. */

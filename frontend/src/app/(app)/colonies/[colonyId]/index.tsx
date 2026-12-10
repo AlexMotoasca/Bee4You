@@ -1,10 +1,12 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { BigButton, ListRow, Loading, Muted, Screen, SectionTitle } from '@/components/ui';
 import { type HistoryRow, useColony, useColonyHistory } from '@/features/colonies/colonies';
 import { format, formatDay, type Locale, useI18n } from '@/i18n';
 import type { Strings } from '@/i18n/en';
 import { parseDbDate } from '@/lib/ids';
+import { colors, font, touch } from '@/theme/tokens';
 
 /** Hive profile + history. History survives moves: each entry keeps its own apiary. */
 export default function ColonyScreen() {
@@ -20,17 +22,35 @@ export default function ColonyScreen() {
     colony.number !== null ? `#${colony.number}` : null,
     t.colonies.modes[colony.mode] ?? colony.mode,
     t.colonies.statuses[colony.status] ?? colony.status,
+    colony.queen_year !== null ? `${t.colonies.queenYear}: ${colony.queen_year}` : null,
   ].filter(Boolean);
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: colony.label }} />
+      <Stack.Screen
+        options={{
+          title: colony.label,
+          headerRight: () => (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t.common.edit}
+              onPress={() =>
+                router.push({ pathname: '/colonies/[colonyId]/edit', params: { colonyId } })
+              }
+              style={styles.headerButton}
+            >
+              <Text style={styles.headerText}>{t.common.edit}</Text>
+            </Pressable>
+          ),
+        }}
+      />
       <Muted>{facts.join(' · ')}</Muted>
       <Muted>
         {colony.apiary_name
           ? format(t.colonies.currentlyAt, { apiary: colony.apiary_name })
           : t.colonies.notPlaced}
       </Muted>
+      {colony.notes ? <Muted>{colony.notes}</Muted> : null}
 
       <BigButton
         variant="secondary"
@@ -47,6 +67,11 @@ export default function ColonyScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  headerButton: { minWidth: touch.min, minHeight: touch.min, alignItems: 'center', justifyContent: 'center' },
+  headerText: { fontSize: font.body, fontWeight: '700', color: colors.text },
+});
 
 function HistoryItem({ row, t, locale }: { row: HistoryRow; t: Strings; locale: Locale }) {
   const day = (value: string | null) => formatDay(parseDbDate(value), locale, t.common.today);

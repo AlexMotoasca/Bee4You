@@ -1,37 +1,42 @@
-import { router, Stack } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { SyncBadge } from '@/components/SyncBadge';
-import { BigButton, ListRow, Loading, Muted, Screen } from '@/components/ui';
+import { BigButton, Field, ListRow, Loading, Muted, Screen } from '@/components/ui';
 import { useApiaries } from '@/features/apiaries/apiaries';
 import { useSyncSummary } from '@/features/sync/sync';
 import { format, useI18n } from '@/i18n';
-import { colors, font, space, touch } from '@/theme/tokens';
+import { space } from '@/theme/tokens';
 
-/** Home: the apiary list. Works fully offline (FrontendArchitect.md §6). */
+/** Home: searchable apiary list. Works fully offline (FrontendArchitect.md §6). */
 export default function ApiariesScreen() {
   const { t } = useI18n();
   const { data: apiaries, isLoading } = useApiaries();
   const { hasSynced } = useSyncSummary();
+  const [query, setQuery] = useState('');
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return apiaries;
+    return apiaries.filter(
+      (a) => a.name.toLowerCase().includes(q) || (a.notes && a.notes.toLowerCase().includes(q)),
+    );
+  }, [apiaries, query]);
 
   return (
     <Screen>
-      <Stack.Screen
-        options={{
-          title: t.apiaries.title,
-          headerRight: () => (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t.settings.title}
-              onPress={() => router.push('/settings')}
-              style={styles.headerButton}
-            >
-              <Text style={styles.headerIcon}>⚙</Text>
-            </Pressable>
-          ),
-        }}
-      />
       <SyncBadge onPress={() => router.push('/settings')} />
+
+      {apiaries.length > 0 ? (
+        <Field
+          label={t.apiaries.title}
+          placeholder={t.apiaries.searchPlaceholder}
+          value={query}
+          onChangeText={setQuery}
+          clearButtonMode="while-editing"
+        />
+      ) : null}
 
       {isLoading || (!hasSynced && apiaries.length === 0) ? (
         <View style={styles.loadingBox}>
@@ -39,8 +44,10 @@ export default function ApiariesScreen() {
         </View>
       ) : apiaries.length === 0 ? (
         <Muted>{t.apiaries.empty}</Muted>
+      ) : filtered.length === 0 ? (
+        <Muted>{t.apiaries.noSearchResults}</Muted>
       ) : (
-        apiaries.map((a) => (
+        filtered.map((a) => (
           <ListRow
             key={a.id}
             title={a.name}
@@ -59,7 +66,5 @@ export default function ApiariesScreen() {
 }
 
 const styles = StyleSheet.create({
-  headerButton: { minWidth: touch.min, minHeight: touch.min, alignItems: 'center', justifyContent: 'center' },
-  headerIcon: { fontSize: font.title, color: colors.text },
   loadingBox: { minHeight: 160, gap: space.md },
 });

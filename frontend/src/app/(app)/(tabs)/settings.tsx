@@ -1,4 +1,3 @@
-import { Stack } from 'expo-router';
 import { Alert } from 'react-native';
 
 import { SyncBadge } from '@/components/SyncBadge';
@@ -34,8 +33,6 @@ export default function SettingsScreen() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: t.settings.title }} />
-
       <Choice
         label={t.settings.language}
         value={locale}
