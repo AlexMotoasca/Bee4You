@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { SyncBadge } from '@/components/SyncBadge';
 import { BigButton, Field, ListRow, Loading, Muted, Screen } from '@/components/ui';
 import { useApiaries } from '@/features/apiaries/apiaries';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { useSyncSummary } from '@/features/sync/sync';
 import { format, useI18n } from '@/i18n';
 import { space } from '@/theme/tokens';
@@ -13,6 +14,7 @@ import { space } from '@/theme/tokens';
 export default function ApiariesScreen() {
   const { t } = useI18n();
   const { data: apiaries, isLoading } = useApiaries();
+  const { devOfflineMode } = useAuth();
   const { hasSynced } = useSyncSummary();
   const [query, setQuery] = useState('');
 
@@ -38,7 +40,7 @@ export default function ApiariesScreen() {
         />
       ) : null}
 
-      {isLoading || (!hasSynced && apiaries.length === 0) ? (
+      {isLoading || (!devOfflineMode && !hasSynced && apiaries.length === 0) ? (
         <View style={styles.loadingBox}>
           <Loading label={t.apiaries.downloading} />
         </View>

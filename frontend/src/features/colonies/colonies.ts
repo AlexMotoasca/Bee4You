@@ -10,6 +10,26 @@ export const COLONY_STATUSES: readonly ColonyStatus[] = ['active', 'dead', 'sold
 
 export type ColonyListRow = { id: string; label: string; number: number | null; status: ColonyStatus };
 
+export type AllColonyRow = ColonyListRow & {
+  mode: ColonyMode;
+  apiary_id: string | null;
+  apiary_name: string | null;
+};
+
+/** All non-deleted hives across all apiaries, with their current site. */
+export function useAllColonies() {
+  return useQuery<AllColonyRow>(
+    `SELECT c.id, c.label, c.number, c.status, c.mode,
+            p.apiary_id AS apiary_id, a.name AS apiary_name
+       FROM colonies c
+       LEFT JOIN colony_placements p
+         ON p.colony_id = c.id AND p.ended_at IS NULL AND p.deleted_at IS NULL
+       LEFT JOIN apiaries a ON a.id = p.apiary_id AND a.deleted_at IS NULL
+      WHERE c.deleted_at IS NULL
+      ORDER BY c.number IS NULL, c.number, c.label COLLATE NOCASE`,
+  );
+}
+
 /** Hives currently placed at an apiary (open placement). */
 export function useColoniesAt(apiaryId: string) {
   return useQuery<ColonyListRow>(

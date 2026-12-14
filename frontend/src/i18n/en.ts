@@ -22,6 +22,7 @@ export const en = {
     switchToSignIn: 'Have an account? Sign in',
     checkEmail: 'Account created. If email confirmation is on, confirm it, then sign in.',
     missingFields: 'Enter your email and a password (at least 6 characters).',
+    devOffline: 'Continue offline (dev preview)',
   },
   apiaries: {
     title: 'Apiaries',
@@ -52,6 +53,10 @@ export const en = {
     noPinned: 'No apiaries have coordinates yet. Edit an apiary to add its latitude and longitude.',
   },
   colonies: {
+    title: 'Colonies',
+    searchPlaceholder: 'Search colonies…',
+    noSearchResults: 'No colonies match your search.',
+    allEmpty: 'No colonies yet. Open an apiary to add your first hive.',
     hivesHere: 'Hives here',
     empty: 'No hives at this apiary yet.',
     add: 'Add hive',

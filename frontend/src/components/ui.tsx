@@ -1,8 +1,8 @@
 /**
- * Glove-friendly building blocks: big targets (>= 56 dp), big type, high contrast.
+ * Modern, glove-friendly UI primitives (targets >= 56 dp, high sunlight contrast).
  * Screens compose these instead of styling raw components.
  */
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -15,13 +15,17 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, font, radius, space, touch } from '@/theme/tokens';
+import { colors, font, radius, shadow, space, touch } from '@/theme/tokens';
 
 export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
   return (
     <SafeAreaView style={styles.screen} edges={['bottom', 'left', 'right']}>
       {scroll ? (
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
           {children}
         </ScrollView>
       ) : (
@@ -29,6 +33,10 @@ export function Screen({ children, scroll = true }: { children: ReactNode; scrol
       )}
     </SafeAreaView>
   );
+}
+
+export function Card({ children }: { children: ReactNode }) {
+  return <View style={styles.card}>{children}</View>;
 }
 
 type ButtonProps = {
@@ -50,9 +58,12 @@ export function BigButton({ label, onPress, variant = 'primary', disabled, busy 
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        variant === 'primary' && { backgroundColor: pressed ? colors.primaryPressed : colors.primary },
+        variant === 'primary' && styles.buttonPrimary,
+        variant === 'primary' && pressed && { backgroundColor: colors.primaryPressed },
         variant === 'secondary' && styles.buttonSecondary,
-        variant === 'danger' && { backgroundColor: colors.danger },
+        variant === 'secondary' && pressed && { backgroundColor: colors.surfaceMuted },
+        variant === 'danger' && styles.buttonDanger,
+        variant === 'danger' && pressed && { opacity: 0.88 },
         inactive && styles.disabled,
       ]}
     >
@@ -62,6 +73,7 @@ export function BigButton({ label, onPress, variant = 'primary', disabled, busy 
         <Text
           style={[
             styles.buttonText,
+            variant === 'secondary' && { color: colors.text },
             variant === 'danger' && { color: colors.onDanger },
           ]}
         >
@@ -76,15 +88,32 @@ export function Field({
   label,
   help,
   error,
+  onFocus,
+  onBlur,
   ...input
 }: TextInputProps & { label: string; help?: string; error?: string | null }) {
+  const [focused, setFocused] = useState(false);
+
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
       <TextInput
         placeholderTextColor={colors.textMuted}
-        style={[styles.input, !!error && { borderColor: colors.danger }]}
+        style={[
+          styles.input,
+          focused && styles.inputFocused,
+          !!error && { borderColor: colors.danger, backgroundColor: colors.dangerSoft },
+          input.multiline && styles.inputMultiline,
+        ]}
         accessibilityLabel={label}
+        onFocus={(e) => {
+          setFocused(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          onBlur?.(e);
+        }}
         {...input}
       />
       {help ? <Text style={styles.help}>{help}</Text> : null}
@@ -93,7 +122,7 @@ export function Field({
   );
 }
 
-/** One-tap choice between a few options (instead of a dropdown). */
+/** One-tap segmented choice between a few options (instead of a dropdown). */
 export function Choice<T extends string>({
   label,
   options,
@@ -117,7 +146,11 @@ export function Choice<T extends string>({
               accessibilityRole="radio"
               accessibilityState={{ selected }}
               onPress={() => onChange(o.value)}
-              style={[styles.chip, selected && styles.chipSelected]}
+              style={({ pressed }) => [
+                styles.chip,
+                selected && styles.chipSelected,
+                pressed && !selected && { backgroundColor: colors.surfaceMuted },
+              ]}
             >
               <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{o.label}</Text>
             </Pressable>
@@ -144,13 +177,17 @@ export function ListRow({
       accessibilityRole={onPress ? 'button' : undefined}
       onPress={onPress}
       disabled={!onPress}
-      style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surfaceMuted }]}
+      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
     >
       <View style={styles.fill}>
         <Text style={styles.rowTitle}>{title}</Text>
         {subtitle ? <Text style={styles.rowSubtitle}>{subtitle}</Text> : null}
       </View>
-      {right ? <Text style={styles.rowRight}>{right}</Text> : null}
+      {right ? (
+        <View style={styles.rowBadge}>
+          <Text style={styles.rowRight}>{right}</Text>
+        </View>
+      ) : null}
       {onPress ? <Text style={styles.chevron}>›</Text> : null}
     </Pressable>
   );
@@ -165,7 +202,11 @@ export function Muted({ children }: { children: ReactNode }) {
 }
 
 export function ErrorText({ children }: { children: ReactNode }) {
-  return <Text style={styles.error}>{children}</Text>;
+  return (
+    <View style={styles.errorBox}>
+      <Text style={styles.error}>{children}</Text>
+    </View>
+  );
 }
 
 export function Loading({ label }: { label: string }) {
@@ -179,66 +220,122 @@ export function Loading({ label }: { label: string }) {
 
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: space.lg, gap: space.lg },
+  content: { padding: space.lg, gap: space.md, paddingBottom: space.xxl },
   fill: { flex: 1 },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: space.lg,
+    gap: space.md,
+    ...shadow,
+  },
   button: {
     minHeight: touch.min,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: space.xl,
   },
+  buttonPrimary: {
+    backgroundColor: colors.primary,
+    ...shadow,
+  },
   buttonSecondary: {
     backgroundColor: colors.surface,
-    borderWidth: 2,
-    borderColor: colors.border,
+    borderWidth: 1.5,
+    borderColor: colors.borderStrong,
   },
-  buttonText: { fontSize: font.large, fontWeight: '700', color: colors.onPrimary },
-  disabled: { opacity: 0.5 },
-  field: { gap: space.sm },
-  label: { fontSize: font.body, fontWeight: '600', color: colors.text },
+  buttonDanger: {
+    backgroundColor: colors.danger,
+  },
+  buttonText: { fontSize: font.body, fontWeight: '700', color: colors.onPrimary, letterSpacing: 0.2 },
+  disabled: { opacity: 0.45 },
+  field: { gap: space.xs + 2 },
+  label: { fontSize: font.small, fontWeight: '600', color: colors.text, marginLeft: 2 },
   input: {
     minHeight: touch.min,
-    borderWidth: 2,
-    borderColor: colors.border,
     borderRadius: radius.md,
-    paddingHorizontal: space.lg,
-    fontSize: font.large,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    paddingHorizontal: space.md + 2,
+    paddingVertical: space.md,
+    fontSize: font.body,
     color: colors.text,
+  },
+  inputFocused: {
+    borderColor: colors.primary,
     backgroundColor: colors.surface,
   },
-  help: { fontSize: font.small, color: colors.textMuted },
-  error: { fontSize: font.body, color: colors.danger },
+  inputMultiline: {
+    minHeight: 100,
+    textAlignVertical: 'top',
+  },
+  help: { fontSize: font.xs, color: colors.textMuted, marginLeft: 2 },
+  errorBox: {
+    backgroundColor: colors.dangerSoft,
+    borderRadius: radius.md,
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm + 2,
+    borderWidth: 1,
+    borderColor: colors.danger,
+  },
+  error: { fontSize: font.small, fontWeight: '600', color: colors.danger },
   choiceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   chip: {
-    minHeight: touch.min,
+    minHeight: touch.min - 4,
     paddingHorizontal: space.lg,
-    borderRadius: radius.md,
-    borderWidth: 2,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.surface,
+    alignItems: 'center',
     justifyContent: 'center',
   },
-  chipSelected: { borderColor: colors.primaryPressed, backgroundColor: colors.primary },
-  chipText: { fontSize: font.body, color: colors.text },
-  chipTextSelected: { fontWeight: '700', color: colors.onPrimary },
+  chipSelected: {
+    borderColor: colors.primary,
+    backgroundColor: colors.primarySoft,
+  },
+  chipText: { fontSize: font.small, fontWeight: '600', color: colors.textMuted },
+  chipTextSelected: { color: colors.text, fontWeight: '700' },
   row: {
-    minHeight: touch.min + space.lg,
+    minHeight: touch.min + 8,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
-    paddingHorizontal: space.lg,
-    paddingVertical: space.md,
     backgroundColor: colors.surface,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.md,
+    ...shadow,
   },
-  rowTitle: { fontSize: font.large, fontWeight: '700', color: colors.text },
+  rowPressed: {
+    backgroundColor: colors.surfaceMuted,
+    transform: [{ scale: 0.99 }],
+  },
+  rowTitle: { fontSize: font.body, fontWeight: '700', color: colors.text },
   rowSubtitle: { fontSize: font.small, color: colors.textMuted, marginTop: 2 },
-  rowRight: { fontSize: font.body, color: colors.textMuted },
-  chevron: { fontSize: font.title, color: colors.textMuted },
-  section: { fontSize: font.body, fontWeight: '700', color: colors.textMuted, marginTop: space.sm },
-  muted: { fontSize: font.body, color: colors.textMuted },
-  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md },
+  rowBadge: {
+    backgroundColor: colors.surfaceMuted,
+    paddingHorizontal: space.sm + 2,
+    paddingVertical: space.xs,
+    borderRadius: radius.pill,
+  },
+  rowRight: { fontSize: font.xs, fontWeight: '700', color: colors.text },
+  chevron: { fontSize: font.large, color: colors.textMuted, fontWeight: '600' },
+  section: {
+    fontSize: font.xs,
+    fontWeight: '700',
+    color: colors.textMuted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+    marginTop: space.sm,
+    marginLeft: 2,
+  },
+  muted: { fontSize: font.small, color: colors.textMuted, lineHeight: 22 },
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md, padding: space.xl },
 });

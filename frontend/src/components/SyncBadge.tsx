@@ -1,8 +1,8 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useSyncSummary } from '@/features/sync/sync';
 import { format, useI18n } from '@/i18n';
-import { colors, font, radius, space, touch } from '@/theme/tokens';
+import { colors, font, radius, space } from '@/theme/tokens';
 
 /** Always-visible sync state: saved on the phone is not the same as uploaded. */
 export function SyncBadge({ onPress }: { onPress?: () => void }) {
@@ -11,23 +11,30 @@ export function SyncBadge({ onPress }: { onPress?: () => void }) {
 
   let text: string;
   let color: string = colors.success;
+  let bg: string = colors.successSoft;
+
   if (rejectedCount > 0) {
-    text = `⚠ ${format(t.sync.attention, { n: rejectedCount })}`;
+    text = format(t.sync.attention, { n: rejectedCount });
     color = colors.danger;
+    bg = colors.dangerSoft;
   } else if (state === 'synced') {
-    text = `✓ ${t.sync.synced}`;
+    text = t.sync.synced;
   } else if (state === 'pending') {
-    text = `↑ ${format(t.sync.pending, { n: pendingCount })}`;
+    text = format(t.sync.pending, { n: pendingCount });
     color = colors.warning;
+    bg = colors.warningSoft;
   } else if (state === 'offline') {
-    text = pendingCount > 0 ? `↑ ${format(t.sync.pending, { n: pendingCount })} · offline` : t.sync.offline;
+    text = pendingCount > 0 ? `${format(t.sync.pending, { n: pendingCount })} · offline` : t.sync.offline;
     color = colors.warning;
+    bg = colors.warningSoft;
   } else if (state === 'connecting') {
     text = t.sync.connecting;
     color = colors.textMuted;
+    bg = colors.surfaceMuted;
   } else {
     text = t.sync.neverSynced;
     color = colors.textMuted;
+    bg = colors.surfaceMuted;
   }
 
   return (
@@ -35,8 +42,9 @@ export function SyncBadge({ onPress }: { onPress?: () => void }) {
       accessibilityRole="button"
       accessibilityLabel={text}
       onPress={onPress}
-      style={[styles.badge, { borderColor: color }]}
+      style={({ pressed }) => [styles.badge, { backgroundColor: bg }, pressed && { opacity: 0.8 }]}
     >
+      <View style={[styles.dot, { backgroundColor: color }]} />
       <Text style={[styles.text, { color }]}>{text}</Text>
     </Pressable>
   );
@@ -44,13 +52,18 @@ export function SyncBadge({ onPress }: { onPress?: () => void }) {
 
 const styles = StyleSheet.create({
   badge: {
-    minHeight: touch.min - space.md,
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
     alignSelf: 'flex-start',
+    gap: space.sm,
     paddingHorizontal: space.md,
+    paddingVertical: space.sm,
     borderRadius: radius.pill,
-    borderWidth: 2,
-    backgroundColor: colors.surface,
   },
-  text: { fontSize: font.small, fontWeight: '700' },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: radius.pill,
+  },
+  text: { fontSize: font.xs, fontWeight: '700' },
 });

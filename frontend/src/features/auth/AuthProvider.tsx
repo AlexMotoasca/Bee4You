@@ -5,13 +5,18 @@ import { connector } from '@/db/connector';
 import { db } from '@/db/powersync';
 import { supabase } from '@/lib/supabase';
 
+const DEV_OFFLINE_USER_ID = '00000000-0000-0000-0000-000000000001';
+
 type Auth = {
   session: Session | null;
   userId: string | null;
+  /** True when previewing the app locally in __DEV__ without a Supabase account. */
+  devOfflineMode: boolean;
   /** True until the stored session has been read at startup. */
   loading: boolean;
   signIn: (email: string, password: string) => Promise<string | null>;
   signUp: (email: string, password: string) => Promise<string | null>;
+  enterDevOfflineMode: () => void;
   /** Number of local changes not uploaded yet (warn before signing out). */
   pendingUploads: () => Promise<number>;
   signOut: () => Promise<void>;
@@ -21,6 +26,7 @@ const AuthContext = createContext<Auth | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
+  const [devOfflineMode, setDevOfflineMode] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -40,17 +46,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  const userId = session?.user.id ?? null;
+  const userId = session?.user.id ?? (devOfflineMode ? DEV_OFFLINE_USER_ID : null);
 
   useEffect(() => {
     // One connection per signed-in user; PowerSync refreshes the token via the connector.
-    if (userId) void db.connect(connector);
-  }, [userId]);
+    // In dev offline mode, stay local-only so SQLite works without Supabase/PowerSync cloud.
+    if (session?.user.id) void db.connect(connector);
+  }, [session?.user.id]);
 
   const value = useMemo<Auth>(
     () => ({
       session,
       userId,
+      devOfflineMode,
       loading,
       async signIn(email, password) {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -60,15 +68,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { error } = await supabase.auth.signUp({ email, password });
         return error?.message ?? null;
       },
+      enterDevOfflineMode() {
+        if (__DEV__) setDevOfflineMode(true);
+      },
       async pendingUploads() {
+        if (devOfflineMode) return 0;
         const stats = await db.getUploadQueueStats();
         return stats.count;
       },
       async signOut() {
+        if (devOfflineMode) {
+          setDevOfflineMode(false);
+          await db.disconnectAndClear();
+          return;
+        }
         await supabase.auth.signOut({ scope: 'local' });
       },
     }),
-    [session, userId, loading],
+    [session, userId, devOfflineMode, loading],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

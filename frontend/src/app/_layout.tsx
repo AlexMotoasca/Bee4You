@@ -21,15 +21,15 @@ export default function RootLayout() {
 }
 
 function RootStack() {
-  const { session, loading } = useAuth();
+  const { userId, loading } = useAuth();
   const { t } = useI18n();
   if (loading) return <Loading label={t.common.loading} />;
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={!!session}>
+      <Stack.Protected guard={!!userId}>
         <Stack.Screen name="(app)" />
       </Stack.Protected>
-      <Stack.Protected guard={!session}>
+      <Stack.Protected guard={!userId}>
         <Stack.Screen name="sign-in" />
       </Stack.Protected>
     </Stack>

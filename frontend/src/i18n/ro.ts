@@ -24,6 +24,7 @@ export const ro: Strings = {
     switchToSignIn: 'Ai deja cont? Intră',
     checkEmail: 'Cont creat. Dacă e nevoie de confirmare pe email, confirmă, apoi intră în cont.',
     missingFields: 'Scrie emailul și o parolă (cel puțin 6 caractere).',
+    devOffline: 'Continuă offline (previzualizare)',
   },
   apiaries: {
     title: 'Stupine',
@@ -54,6 +55,10 @@ export const ro: Strings = {
     noPinned: 'Nicio stupină nu are coordonate încă. Editează o stupină pentru a adăuga latitudinea și longitudinea.',
   },
   colonies: {
+    title: 'Familii',
+    searchPlaceholder: 'Caută familii…',
+    noSearchResults: 'Nicio familie nu se potrivește căutării.',
+    allEmpty: 'Nicio familie încă. Deschide o stupină pentru a adăuga primul stup.',
     hivesHere: 'Stupi aici',
     empty: 'Niciun stup la această stupină încă.',
     add: 'Adaugă stup',
