@@ -20,6 +20,7 @@ import { colors, font, radius, shadow, space, touch } from '@/theme/tokens';
 export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
   return (
     <SafeAreaView style={styles.screen} edges={['bottom', 'left', 'right']}>
+      <HoneyBackdrop />
       {scroll ? (
         <ScrollView
           contentContainerStyle={styles.content}
@@ -32,6 +33,73 @@ export function Screen({ children, scroll = true }: { children: ReactNode; scrol
         <View style={[styles.content, styles.fill]}>{children}</View>
       )}
     </SafeAreaView>
+  );
+}
+
+type HexCell = { row: number; col: number; accent?: boolean; opacity?: number };
+
+// Interlocking organic honeycomb clusters (top-right and bottom-left)
+const TOP_RIGHT_CLUSTER: readonly HexCell[] = [
+  { row: 0, col: 1, opacity: 0.32 },
+  { row: 0, col: 2, accent: true, opacity: 0.42 },
+  { row: 0, col: 3, opacity: 0.36 },
+  { row: 1, col: 0, opacity: 0.22 },
+  { row: 1, col: 1, opacity: 0.34 },
+  { row: 1, col: 2, opacity: 0.4 },
+  { row: 1, col: 3, accent: true, opacity: 0.38 },
+  { row: 2, col: 1, accent: true, opacity: 0.3 },
+  { row: 2, col: 2, opacity: 0.32 },
+  { row: 2, col: 3, opacity: 0.28 },
+  { row: 3, col: 2, opacity: 0.2 },
+  { row: 3, col: 3, opacity: 0.24 },
+];
+
+const BOTTOM_LEFT_CLUSTER: readonly HexCell[] = [
+  { row: 0, col: 0, opacity: 0.24 },
+  { row: 0, col: 1, opacity: 0.2 },
+  { row: 1, col: 0, opacity: 0.34 },
+  { row: 1, col: 1, accent: true, opacity: 0.36 },
+  { row: 1, col: 2, opacity: 0.24 },
+  { row: 2, col: 0, accent: true, opacity: 0.4 },
+  { row: 2, col: 1, opacity: 0.36 },
+  { row: 2, col: 2, opacity: 0.3 },
+  { row: 2, col: 3, opacity: 0.18 },
+  { row: 3, col: 0, opacity: 0.38 },
+  { row: 3, col: 1, opacity: 0.34 },
+  { row: 3, col: 2, accent: true, opacity: 0.32 },
+];
+
+const HEX_W = 54;
+const HEX_ROW_H = 44;
+
+function HoneycombCluster({ cells, style }: { cells: readonly HexCell[]; style: object }) {
+  return (
+    <View style={style}>
+      {cells.map((cell) => {
+        const left = cell.col * HEX_W + (cell.row % 2 === 1 ? HEX_W / 2 : 0);
+        const top = cell.row * HEX_ROW_H;
+        const opacity = cell.opacity ?? 0.3;
+        return (
+          <View key={`${cell.row}-${cell.col}`} style={[styles.hexCell, { left, top, opacity }]}>
+            <Text style={[styles.hexFill, cell.accent && styles.hexFillAccent]}>⬢</Text>
+            <Text style={styles.hexOutline}>⬡</Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Soft warm honey-to-cream gradient + organic interlocking honeycomb clusters (pure RN). */
+function HoneyBackdrop() {
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <View style={[styles.gradBand, { top: 0, height: '30%', backgroundColor: '#FFF7E0' }]} />
+      <View style={[styles.gradBand, { top: '24%', height: '28%', backgroundColor: '#FFF9EA', opacity: 0.85 }]} />
+      <View style={[styles.gradBand, { top: '48%', height: '30%', backgroundColor: '#FDFBF5', opacity: 0.9 }]} />
+      <HoneycombCluster cells={TOP_RIGHT_CLUSTER} style={styles.clusterTopRight} />
+      <HoneycombCluster cells={BOTTOM_LEFT_CLUSTER} style={styles.clusterBottomLeft} />
+    </View>
   );
 }
 
@@ -219,7 +287,45 @@ export function Loading({ label }: { label: string }) {
 }
 
 export const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
+  screen: { flex: 1, backgroundColor: colors.background, overflow: 'hidden' },
+  gradBand: { position: 'absolute', left: 0, right: 0 },
+  clusterTopRight: {
+    position: 'absolute',
+    top: -18,
+    right: -14,
+    width: HEX_W * 4 + 28,
+    height: HEX_ROW_H * 4 + 24,
+  },
+  clusterBottomLeft: {
+    position: 'absolute',
+    bottom: -18,
+    left: -18,
+    width: HEX_W * 4 + 28,
+    height: HEX_ROW_H * 4 + 24,
+  },
+  hexCell: {
+    position: 'absolute',
+    width: 64,
+    height: 64,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  hexFill: {
+    position: 'absolute',
+    fontSize: 62,
+    lineHeight: 64,
+    color: '#FDE047',
+  },
+  hexFillAccent: {
+    color: '#F59E0B',
+  },
+  hexOutline: {
+    position: 'absolute',
+    fontSize: 62,
+    lineHeight: 64,
+    color: '#92400E',
+    opacity: 0.45,
+  },
   content: { padding: space.lg, gap: space.md, paddingBottom: space.xxl },
   fill: { flex: 1 },
   card: {
