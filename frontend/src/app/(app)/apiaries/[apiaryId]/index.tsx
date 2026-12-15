@@ -1,20 +1,12 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-<<<<<<< Updated upstream
-import { Pressable, StyleSheet, Text } from 'react-native';
-=======
-import { StyleSheet, View } from 'react-native';
->>>>>>> Stashed changes
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ApiariesMap } from '@/components/maps/ApiariesMap';
 import { BigButton, ListRow, Loading, Muted, Screen, SectionTitle } from '@/components/ui';
 import { pointOf, useApiary } from '@/features/apiaries/apiaries';
 import { useColoniesAt } from '@/features/colonies/colonies';
 import { useI18n } from '@/i18n';
-<<<<<<< Updated upstream
-import { colors, font, touch } from '@/theme/tokens';
-=======
-import { colors, radius } from '@/theme/tokens';
->>>>>>> Stashed changes
+import { colors, font, radius, touch } from '@/theme/tokens';
 
 /** One apiary: where it is, and the hives placed here now. */
 export default function ApiaryScreen() {
@@ -98,10 +90,8 @@ export default function ApiaryScreen() {
 }
 
 const styles = StyleSheet.create({
-<<<<<<< Updated upstream
   headerButton: { minWidth: touch.min, minHeight: touch.min, alignItems: 'center', justifyContent: 'center' },
   headerText: { fontSize: font.body, fontWeight: '700', color: colors.text },
-=======
   mini: {
     height: 200,
     borderRadius: radius.md,
@@ -109,5 +99,4 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: colors.border,
   },
->>>>>>> Stashed changes
 });

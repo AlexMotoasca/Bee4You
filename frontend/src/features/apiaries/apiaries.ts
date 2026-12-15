@@ -16,8 +16,6 @@ export type ApiaryRow = {
   lat: number | null;
   lng: number | null;
   notes: string | null;
-  lat: number | null;
-  lng: number | null;
   colony_count: number;
 };
 
@@ -31,11 +29,7 @@ const APIARY_COLUMNS = `a.id, a.name, a.kind, a.notes, a.lat, a.lng, ${COLONY_CO
 
 export function useApiaries() {
   return useQuery<ApiaryRow>(
-<<<<<<< Updated upstream
-    `SELECT a.id, a.name, a.kind, a.lat, a.lng, a.notes, ${COLONY_COUNT} AS colony_count
-=======
     `SELECT ${APIARY_COLUMNS}
->>>>>>> Stashed changes
        FROM apiaries a
       WHERE a.deleted_at IS NULL
       ORDER BY a.name COLLATE NOCASE`,
@@ -44,26 +38,12 @@ export function useApiaries() {
 
 export function useApiary(apiaryId: string) {
   const result = useQuery<ApiaryRow>(
-<<<<<<< Updated upstream
-    `SELECT a.id, a.name, a.kind, a.lat, a.lng, a.notes, ${COLONY_COUNT} AS colony_count
-       FROM apiaries a WHERE a.id = ? AND a.deleted_at IS NULL`,
-=======
     `SELECT ${APIARY_COLUMNS} FROM apiaries a WHERE a.id = ? AND a.deleted_at IS NULL`,
->>>>>>> Stashed changes
     [apiaryId],
   );
   return { ...result, apiary: result.data[0] ?? null };
 }
 
-<<<<<<< Updated upstream
-export type NewApiary = {
-  name: string;
-  kind: ApiaryKind;
-  lat?: number | null;
-  lng?: number | null;
-  notes: string | null;
-};
-=======
 export function pointOf(apiary: Pick<ApiaryRow, 'lat' | 'lng'>): GeoPoint | null {
   return apiary.lat !== null && apiary.lng !== null ? { lat: apiary.lat, lng: apiary.lng } : null;
 }
@@ -75,7 +55,6 @@ export function roundPoint(point: GeoPoint): GeoPoint {
 }
 
 export type NewApiary = { name: string; kind: ApiaryKind; notes: string | null; location: GeoPoint | null };
->>>>>>> Stashed changes
 
 /** Writes locally; the upload connector sends it to the server when online. */
 export async function createApiary(userId: string, input: NewApiary): Promise<string> {
@@ -83,27 +62,17 @@ export async function createApiary(userId: string, input: NewApiary): Promise<st
   const now = nowIso();
   const point = input.location ? roundPoint(input.location) : null;
   await db.execute(
-<<<<<<< Updated upstream
-    `INSERT INTO apiaries (id, owner_id, name, kind, lat, lng, notes, created_at, updated_at, client_updated_at)
-=======
     `INSERT INTO apiaries (id, owner_id, name, kind, notes, lat, lng, created_at, updated_at,
                            client_updated_at)
->>>>>>> Stashed changes
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       id,
       userId,
       input.name.trim(),
       input.kind,
-<<<<<<< Updated upstream
-      input.lat ?? null,
-      input.lng ?? null,
-      input.notes?.trim() || null,
-=======
       input.notes?.trim() || null,
       point?.lat ?? null,
       point?.lng ?? null,
->>>>>>> Stashed changes
       now,
       now,
       now,
@@ -112,8 +81,9 @@ export async function createApiary(userId: string, input: NewApiary): Promise<st
   return id;
 }
 
-<<<<<<< Updated upstream
+/** Edit name, kind, notes and location. lat and lng always change together (the server requires it). */
 export async function updateApiary(apiaryId: string, input: NewApiary): Promise<void> {
+  const point = input.location ? roundPoint(input.location) : null;
   const now = nowIso();
   await db.execute(
     `UPDATE apiaries
@@ -122,8 +92,8 @@ export async function updateApiary(apiaryId: string, input: NewApiary): Promise<
     [
       input.name.trim(),
       input.kind,
-      input.lat ?? null,
-      input.lng ?? null,
+      point?.lat ?? null,
+      point?.lng ?? null,
       input.notes?.trim() || null,
       now,
       now,
@@ -150,7 +120,7 @@ export function parseCoordinate(raw: string, min: number, max: number): number |
   if (!Number.isFinite(parsed) || parsed < min || parsed > max) return undefined;
   return parsed;
 }
-=======
+
 /** Set or move an apiary's pin. lat and lng always change together (the server requires it). */
 export async function setApiaryLocation(apiaryId: string, location: GeoPoint): Promise<void> {
   const point = roundPoint(location);
@@ -160,4 +130,3 @@ export async function setApiaryLocation(apiaryId: string, location: GeoPoint): P
     [point.lat, point.lng, now, now, apiaryId],
   );
 }
->>>>>>> Stashed changes

@@ -46,12 +46,6 @@ export const en = {
     nameRequired: 'Give the apiary a name.',
     downloading: 'Downloading your apiaries…',
   },
-  map: {
-    title: 'Map',
-    unconfigured: 'Map tiles are not configured yet. Add EXPO_PUBLIC_MAP_STYLE_URL to enable the interactive map.',
-    pinnedCount: '{n} apiaries with coordinates',
-    noPinned: 'No apiaries have coordinates yet. Edit an apiary to add its latitude and longitude.',
-  },
   colonies: {
     title: 'Colonies',
     searchPlaceholder: 'Search colonies…',

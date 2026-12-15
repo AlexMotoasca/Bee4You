@@ -48,7 +48,12 @@ function EditApiaryForm({ apiary }: { apiary: ApiaryRow }) {
 
     setBusy(true);
     try {
-      await updateApiary(apiary.id, { name, kind, lat, lng, notes: notes || null });
+      await updateApiary(apiary.id, {
+        name,
+        kind,
+        notes: notes || null,
+        location: lat !== null && lng !== null ? { lat, lng } : null,
+      });
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       router.back();
     } catch (e) {

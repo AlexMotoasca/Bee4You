@@ -45,14 +45,6 @@ export default function ColonyScreen() {
         }}
       />
       <Muted>{facts.join(' · ')}</Muted>
-<<<<<<< Updated upstream
-      <Muted>
-        {colony.apiary_name
-          ? format(t.colonies.currentlyAt, { apiary: colony.apiary_name })
-          : t.colonies.notPlaced}
-      </Muted>
-      {colony.notes ? <Muted>{colony.notes}</Muted> : null}
-=======
       {colony.apiary_id && colony.apiary_name ? (
         <>
           <Muted>{t.map.hiveIsAt}</Muted>
@@ -70,7 +62,7 @@ export default function ColonyScreen() {
       ) : (
         <Muted>{t.colonies.notPlaced}</Muted>
       )}
->>>>>>> Stashed changes
+      {colony.notes ? <Muted>{colony.notes}</Muted> : null}
 
       <BigButton
         label={t.voice.talk}

@@ -1,36 +1,18 @@
-<<<<<<< Updated upstream:frontend/src/app/(app)/(tabs)/index.tsx
-import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-=======
 import * as Haptics from 'expo-haptics';
-import { router, Stack } from 'expo-router';
+import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
->>>>>>> Stashed changes:frontend/src/app/(app)/index.tsx
 
 import { ApiariesMap } from '@/components/maps/ApiariesMap';
 import { SidePanel } from '@/components/SidePanel';
 import { SyncBadge } from '@/components/SyncBadge';
-<<<<<<< Updated upstream:frontend/src/app/(app)/(tabs)/index.tsx
-import { BigButton, Field, ListRow, Loading, Muted, Screen } from '@/components/ui';
-import { useApiaries } from '@/features/apiaries/apiaries';
-import { useAuth } from '@/features/auth/AuthProvider';
-=======
 import { Loading } from '@/components/ui';
 import { ApiaryList } from '@/features/apiaries/ApiaryList';
 import { type GeoPoint, useApiaries } from '@/features/apiaries/apiaries';
->>>>>>> Stashed changes:frontend/src/app/(app)/index.tsx
+import { useAuth } from '@/features/auth/AuthProvider';
 import { useSyncSummary } from '@/features/sync/sync';
 import { usePendingVoiceNotes } from '@/features/voice/pendingNotes';
 import { format, useI18n } from '@/i18n';
-<<<<<<< Updated upstream:frontend/src/app/(app)/(tabs)/index.tsx
-import { space } from '@/theme/tokens';
-
-/** Home: searchable apiary list. Works fully offline (FrontendArchitect.md §6). */
-export default function ApiariesScreen() {
-=======
 import { colors, font, radius, space, touch } from '@/theme/tokens';
 
 /**
@@ -38,57 +20,10 @@ import { colors, font, radius, space, touch } from '@/theme/tokens';
  * The big 🎤 starts a voice entry.
  */
 export default function HomeScreen() {
->>>>>>> Stashed changes:frontend/src/app/(app)/index.tsx
   const { t } = useI18n();
   const { data: apiaries, isLoading } = useApiaries();
   const { devOfflineMode } = useAuth();
   const { hasSynced } = useSyncSummary();
-<<<<<<< Updated upstream:frontend/src/app/(app)/(tabs)/index.tsx
-  const [query, setQuery] = useState('');
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return apiaries;
-    return apiaries.filter(
-      (a) => a.name.toLowerCase().includes(q) || (a.notes && a.notes.toLowerCase().includes(q)),
-    );
-  }, [apiaries, query]);
-
-  return (
-    <Screen>
-      <SyncBadge onPress={() => router.push('/settings')} />
-
-      {apiaries.length > 0 ? (
-        <Field
-          label={t.apiaries.title}
-          placeholder={t.apiaries.searchPlaceholder}
-          value={query}
-          onChangeText={setQuery}
-          clearButtonMode="while-editing"
-        />
-      ) : null}
-
-      {isLoading || (!devOfflineMode && !hasSynced && apiaries.length === 0) ? (
-        <View style={styles.loadingBox}>
-          <Loading label={t.apiaries.downloading} />
-        </View>
-      ) : apiaries.length === 0 ? (
-        <Muted>{t.apiaries.empty}</Muted>
-      ) : filtered.length === 0 ? (
-        <Muted>{t.apiaries.noSearchResults}</Muted>
-      ) : (
-        filtered.map((a) => (
-          <ListRow
-            key={a.id}
-            title={a.name}
-            subtitle={t.apiaries.kinds[a.kind] ?? a.kind}
-            right={
-              a.colony_count === 1 ? t.apiaries.hivesOne : format(t.apiaries.hives, { n: a.colony_count })
-            }
-            onPress={() => router.push({ pathname: '/apiaries/[apiaryId]', params: { apiaryId: a.id } })}
-          />
-        ))
-=======
   const { data: pendingNotes } = usePendingVoiceNotes();
   const [panelOpen, setPanelOpen] = useState(false);
   const openPanel = useCallback(() => setPanelOpen(true), []);
@@ -116,22 +51,6 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.screen}>
-      <Stack.Screen
-        options={{
-          title: t.appName,
-          headerRight: () => (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t.settings.title}
-              onPress={() => router.push('/settings')}
-              style={styles.headerButton}
-            >
-              <Text style={styles.headerIcon}>⚙</Text>
-            </Pressable>
-          ),
-        }}
-      />
-
       {isLoading ? (
         <Loading label={t.common.loading} />
       ) : (
@@ -142,10 +61,9 @@ export default function HomeScreen() {
           onApiaryPress={openApiary}
           onLongPress={newHere}
         />
->>>>>>> Stashed changes:frontend/src/app/(app)/index.tsx
       )}
 
-      <SafeAreaView style={styles.overlay} edges={['bottom']} pointerEvents="box-none">
+      <View style={styles.overlay} pointerEvents="box-none">
         <View style={styles.topRow} pointerEvents="box-none">
           <SyncBadge onPress={() => router.push('/settings')} />
           <Pressable
@@ -158,7 +76,7 @@ export default function HomeScreen() {
           </Pressable>
         </View>
 
-        {!hasSynced && apiaries.length === 0 ? (
+        {!devOfflineMode && !hasSynced && apiaries.length === 0 ? (
           <View style={styles.banner}>
             <Text style={styles.bannerText}>{t.apiaries.downloading}</Text>
           </View>
@@ -193,7 +111,7 @@ export default function HomeScreen() {
         >
           <Text style={styles.micIcon}>🎤</Text>
         </Pressable>
-      </SafeAreaView>
+      </View>
 
       <SidePanel open={panelOpen} onOpen={openPanel} onClose={closePanel} title={t.apiaries.title}>
         <ApiaryList
@@ -210,14 +128,9 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-<<<<<<< Updated upstream:frontend/src/app/(app)/(tabs)/index.tsx
-  loadingBox: { minHeight: 160, gap: space.md },
-=======
   screen: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, padding: space.md, gap: space.sm },
-  headerButton: { minWidth: touch.min, minHeight: touch.min, alignItems: 'center', justifyContent: 'center' },
-  headerIcon: { fontSize: font.title, color: colors.text },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm },
   listButton: {
     minHeight: touch.min,
@@ -251,5 +164,4 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   micIcon: { fontSize: 42 },
->>>>>>> Stashed changes:frontend/src/app/(app)/index.tsx
 });

@@ -48,12 +48,6 @@ export const ro: Strings = {
     nameRequired: 'Dă un nume stupinei.',
     downloading: 'Se descarcă stupinele…',
   },
-  map: {
-    title: 'Hartă',
-    unconfigured: 'Harta nu este configurată încă. Adaugă EXPO_PUBLIC_MAP_STYLE_URL pentru harta interactivă.',
-    pinnedCount: '{n} stupine cu coordonate',
-    noPinned: 'Nicio stupină nu are coordonate încă. Editează o stupină pentru a adăuga latitudinea și longitudinea.',
-  },
   colonies: {
     title: 'Familii',
     searchPlaceholder: 'Caută familii…',

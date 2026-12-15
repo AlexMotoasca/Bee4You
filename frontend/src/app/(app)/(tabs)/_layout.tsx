@@ -40,8 +40,16 @@ export default function TabsLayout() {
         tabBarLabelStyle: { fontSize: font.xs, fontWeight: '700' },
       }}
     >
+      {/* Home = the map (swipe left from the right edge for the apiary panel). */}
       <Tabs.Screen
         name="index"
+        options={{
+          title: t.map.title,
+          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: font.large }}>◎</Text>,
+        }}
+      />
+      <Tabs.Screen
+        name="list"
         options={{
           title: t.apiaries.title,
           tabBarIcon: ({ color }) => <Text style={{ color, fontSize: font.large }}>⬡</Text>,
@@ -52,13 +60,6 @@ export default function TabsLayout() {
         options={{
           title: t.colonies.title,
           tabBarIcon: ({ color }) => <Text style={{ color, fontSize: font.large }}>🐝</Text>,
-        }}
-      />
-      <Tabs.Screen
-        name="map"
-        options={{
-          title: t.map.title,
-          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: font.large }}>◎</Text>,
         }}
       />
     </Tabs>
