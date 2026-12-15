@@ -56,6 +56,14 @@ npx expo lint
 npx jest
 ```
 
+## Windows: long paths (required once)
+
+React Native's C++ build creates paths over 260 characters. The Android SDK's default CMake 3.22.1 ships ninja 1.10, which can't handle them (`Filename longer than 260 characters`). Fix:
+
+1. Keep the repo in a short folder (it lives in `C:\b4y`).
+2. Android Studio → SDK Manager → SDK Tools → *Show Package Details* → install a recent **CMake (4.1.2 or newer)** — it bundles ninja ≥ 1.12, which supports long paths (Windows `LongPathsEnabled` must be on).
+3. Nothing else: the config plugin `plugins/withWindowsLongPathCMake.js` writes `android/local.properties` (`sdk.dir` + `cmake.dir` = newest SDK CMake ≥ 3.31) on every prebuild, so it survives `expo prebuild` regenerating `android/`. It's a no-op on macOS/Linux.
+
 ## Troubleshooting
 
 - **"Missing EXPO_PUBLIC_…" on launch** → `.env` is incomplete; fix it, then reload (shake the phone → Reload).

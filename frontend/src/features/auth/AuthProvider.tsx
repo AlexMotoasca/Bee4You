@@ -1,3 +1,4 @@
+import { SyncStreamConnectionMethod } from '@powersync/react-native';
 import type { Session } from '@supabase/supabase-js';
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 
@@ -50,9 +51,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     // One connection per signed-in user; PowerSync refreshes the token via the connector.
+<<<<<<< Updated upstream
     // In dev offline mode, stay local-only so SQLite works without Supabase/PowerSync cloud.
     if (session?.user.id) void db.connect(connector);
   }, [session?.user.id]);
+=======
+    // WebSocket: the default HTTP stream (expo/fetch) timed out on Android in testing,
+    // while WebSockets are native in React Native.
+    if (userId) {
+      void db.connect(connector, { connectionMethod: SyncStreamConnectionMethod.WEB_SOCKET });
+    }
+  }, [userId]);
+>>>>>>> Stashed changes
 
   const value = useMemo<Auth>(
     () => ({

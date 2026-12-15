@@ -45,13 +45,42 @@ export default function ColonyScreen() {
         }}
       />
       <Muted>{facts.join(' · ')}</Muted>
+<<<<<<< Updated upstream
       <Muted>
         {colony.apiary_name
           ? format(t.colonies.currentlyAt, { apiary: colony.apiary_name })
           : t.colonies.notPlaced}
       </Muted>
       {colony.notes ? <Muted>{colony.notes}</Muted> : null}
+=======
+      {colony.apiary_id && colony.apiary_name ? (
+        <>
+          <Muted>{t.map.hiveIsAt}</Muted>
+          <ListRow
+            title={`📍 ${colony.apiary_name}`}
+            subtitle={format(t.colonies.currentlyAt, { apiary: colony.apiary_name })}
+            onPress={() =>
+              router.push({
+                pathname: '/apiaries/[apiaryId]',
+                params: { apiaryId: colony.apiary_id ?? '' },
+              })
+            }
+          />
+        </>
+      ) : (
+        <Muted>{t.colonies.notPlaced}</Muted>
+      )}
+>>>>>>> Stashed changes
 
+      <BigButton
+        label={t.voice.talk}
+        onPress={() =>
+          router.push({
+            pathname: '/voice',
+            params: { colonyId, ...(colony.apiary_id ? { apiaryId: colony.apiary_id } : {}) },
+          })
+        }
+      />
       <BigButton
         variant="secondary"
         label={t.colonies.move}

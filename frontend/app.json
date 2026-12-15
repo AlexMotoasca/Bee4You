@@ -24,7 +24,27 @@
     "plugins": [
       "expo-router",
       "expo-status-bar",
-      "expo-secure-store"
+      "expo-secure-store",
+      "@maplibre/maplibre-react-native",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Bee4You folosește locația ca să pună stupinele pe hartă."
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Bee4You folosește microfonul ca să poți înregistra vorbind.",
+          "speechRecognitionPermission": "Bee4You transformă ce spui în text pentru jurnalul stupinei.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox",
+            "com.google.android.tts",
+            "com.google.android.as"
+          ]
+        }
+      ],
+      "./plugins/withWindowsLongPathCMake"
     ],
     "experiments": {
       "typedRoutes": true
