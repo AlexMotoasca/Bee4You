@@ -412,6 +412,7 @@ Base `https://bee4you-backend.vercel.app`, `Authorization: Bearer <supabase toke
 | `POST /v1/voice/sessions/{thread_id}/reply` | `{ "text": "da" }` | Answer a question / confirm. Re-sending the same reply after a dropped response is safe. |
 | `GET /v1/voice/sessions/{thread_id}` | — | Repeat the pending question (app was closed mid-conversation) |
 | `POST /v1/voice/notes/{voice_note_id}/process` | — | Start (or resume) the conversation for an offline voice note |
+| `POST /v1/voice/speak` | `{ "text", "voice": "hannah" }` | Online voice → `audio/wav` (Groq Orpheus, English model). Played with `expo-audio` from a cache file; any failure / >12 s → phone voice. |
 | `POST /v1/voice/transcribe` | multipart `audio` (≤ 4 MB; m4a/mp3/wav/webm/ogg/flac), `language=ro` | Server speech-to-text when the phone's recognizer can't be used **while online** |
 
 Every voice response is a **turn**:
@@ -463,6 +464,8 @@ Errors:
 
 - Recognition & TTS locale from the user profile (`profiles.locale`), selectable in Settings.
 - Request mic & speech permissions with a clear explanation; handle denial gracefully (typed entry still works).
+- **TTS voice = the best voice installed on the phone** (`src/features/voice/speak.ts`): ranked enhanced > on-device > exact region; voices are grouped by speaker (Google lists one Romanian speaker, `vfv`, three times: `-local`, `-network`, `ro-RO-language`); Settings → "Vocea asistentului" offers the speaker (only if several), **tone** (pitch 0.82 / 1 / 1.18) and **speed** (rate 0.8 / 0.95 / 1.15), saved in SecureStore per locale. **Online option (user decision 2026-12-15):** Settings → "Tip de voce" = 🌐 Groq (online) uses `POST /v1/voice/speak` (Orpheus, English model — Romanian with an accent, chosen knowingly), with 6 voices; 📱 Telefon stays the offline default and the automatic fallback.
+- Mic button haptics: heavy = listening, tick = first words heard, tick at 600 ms = "release to send", medium = sent, then the assistant's three patterns (§9.4).
 
 ---
 
@@ -571,3 +574,4 @@ Everything `EXPO_PUBLIC_*` is visible in the app bundle — so **nothing secret*
 | 2026-11-25 | **Home = the map** (`src/app/(app)/index.tsx`). The apiary list lives in a panel that slides in from the right (`src/components/SidePanel.tsx`): swipe left from the right edge, or "☰ Stupine". Big 🎤 at the bottom. Built with React Native `Animated` + `PanResponder` (no extra native code). | User wanted the map as the main screen and the list on a left swipe; a button too, because edge swipes are hard with gloves. |
 | 2026-11-25 | **Voice (Phase 4) built:** `expo-speech-recognition` 58 (push-to-talk, `continuous`, interim results, hive/apiary/item names as `contextualStrings`, prefers Google's recognizer on Samsung) + `expo-speech` read-back + 3 haptic patterns. Conversation logic is a pure reducer (`src/features/voice/machine.ts`); screen `src/app/(app)/voice.tsx` (params `colonyId`, `apiaryId`, `noteId`). | Phase 4 of the roadmap, requested now. |
 | 2026-11-25 | Voice with no connection / assistant down **before** a conversation started → transcript saved as a pending `voice_note` (spoken "saved for later"); banner on the map → confirm later via `/process`. Failure **during** a conversation → keep the thread, ask to hold again (replies are idempotent). Offline recognition needs the language's on-device model; the screen offers `androidTriggerOfflineModelDownload`. | Never lose what was said; never auto-save. |
+| 2026-12-15 | **TTS stays on the phone** (best installed ro-RO voice, user-selectable), not Groq: Groq's only TTS models (Orpheus) speak English and Saudi Arabic, 200 chars/request, WAV only. Cloud Romanian voices (Azure Neural, Google WaveNet) were offered and declined for now — they need new accounts and work online only. | User chose "best phone voice". |

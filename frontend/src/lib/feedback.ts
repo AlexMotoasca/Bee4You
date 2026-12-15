@@ -10,6 +10,8 @@ export const feedback = {
   select: () => void Haptics.selectionAsync().catch(() => {}),
   /** Pressing a button or a tile. */
   press: () => void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}),
+  /** Medium thump: sending what was said. */
+  medium: () => void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {}),
   /** A stronger thump: long-press, starting the microphone. */
   heavy: () => void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {}),
   /** Something was saved. */

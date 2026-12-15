@@ -1,5 +1,4 @@
 import { useQuery } from '@powersync/react-native';
-import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -23,6 +22,7 @@ import { speak, stopSpeaking } from '@/features/voice/speak';
 import { downloadOfflineModel, type RecognitionResult, useRecognizer } from '@/features/voice/useRecognizer';
 import { format, useI18n } from '@/i18n';
 import type { Strings } from '@/i18n/en';
+import { feedback } from '@/lib/feedback';
 import { colors, font, radius, space } from '@/theme/tokens';
 
 type Params = { colonyId?: string; apiaryId?: string; noteId?: string };
@@ -59,10 +59,19 @@ export default function VoiceScreen() {
   /** True from the start of listening until we stop and send. */
   const talking = useRef(false);
   const pressedAt = useRef(0);
+  /** Words already heard this turn (first words get a "I hear you" tick). */
+  const heardSomething = useRef(false);
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const starting = useRef<Promise<RecognitionResult | null> | null>(null);
   const [offlineModelHint, setOfflineModelHint] = useState(false);
 
-  const recognizer = useRecognizer((text) => dispatch({ type: 'heard', text }));
+  const recognizer = useRecognizer((text) => {
+    if (text && !heardSomething.current) {
+      heardSomething.current = true;
+      feedback.select(); // "I hear you"
+    }
+    dispatch({ type: 'heard', text });
+  });
 
   // Only when leaving the screen: stop the mic and the voice.
   const cancelRecognizer = recognizer.cancel;
@@ -152,6 +161,8 @@ export default function VoiceScreen() {
   async function finishTalking() {
     if (!talking.current) return;
     talking.current = false;
+    if (holdTimer.current) clearTimeout(holdTimer.current);
+    feedback.medium(); // sent
     await starting.current; // stopped before the recognizer finished starting
     const result = await recognizer.stop();
     if (result.ok) {
@@ -176,7 +187,13 @@ export default function VoiceScreen() {
     talking.current = true;
     pressedAt.current = Date.now();
     stopSpeaking();
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    heardSomething.current = false;
+    feedback.heavy(); // listening now
+    // Held long enough: a tick tells the user "release to send" works now.
+    if (holdTimer.current) clearTimeout(holdTimer.current);
+    holdTimer.current = setTimeout(() => {
+      if (talking.current) feedback.select();
+    }, HOLD_MS);
     dispatch({ type: 'listen' });
     starting.current = recognizer.start(locale, hints);
     const failed = await starting.current;

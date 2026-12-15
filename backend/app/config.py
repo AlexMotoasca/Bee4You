@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     groq_api_key: str | None = None
     groq_model: str = "openai/gpt-oss-20b"  # supports strict JSON-schema output
     groq_transcription_model: str = "whisper-large-v3-turbo"
+    # Online voice (English model; reads Romanian with an accent, chosen knowingly in the app)
+    groq_tts_model: str = "canopylabs/orpheus-v1-english"
+    groq_tts_default_voice: str = "hannah"
+    tts_max_chars: int = 700  # ~2.8 MB of 24 kHz WAV; Vercel responses max ~4.5 MB
     groq_timeout_seconds: float = 20.0
     voice_max_questions: int = 6
     voice_max_audio_bytes: int = 4_000_000  # Vercel request body limit is ~4.5 MB

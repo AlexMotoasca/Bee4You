@@ -99,3 +99,12 @@ class VoiceTurn(BaseModel):
 
 class TranscriptionOut(BaseModel):
     text: str
+
+
+# Groq Orpheus English voices (docs 2026-12).
+TtsVoice = Literal["autumn", "diana", "hannah", "austin", "daniel", "troy"]
+
+
+class SpeakIn(BaseModel):
+    text: str = Field(min_length=1, max_length=1000)
+    voice: TtsVoice | None = None

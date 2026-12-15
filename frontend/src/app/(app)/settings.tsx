@@ -11,6 +11,7 @@ import { useAuth, useUserId } from '@/features/auth/AuthProvider';
 import { useAllColonies } from '@/features/colonies/colonies';
 import { saveLocale } from '@/features/profile/profile';
 import { useRejections, useSyncSummary } from '@/features/sync/sync';
+import { VoiceChooser } from '@/features/voice/VoiceChooser';
 import { format, formatDay, type Locale, LOCALES, useI18n } from '@/i18n';
 import { parseDbDate } from '@/lib/ids';
 import { colors, font, radius, shadow, space } from '@/theme/tokens';
@@ -104,6 +105,10 @@ export default function SettingsScreen() {
           onChange={changeLanguage}
           options={LOCALES.map((l) => ({ value: l, label: LANGUAGE_NAMES[l] }))}
         />
+      </Section>
+
+      <Section icon="🔊" title={t.settings.ttsTitle}>
+        <VoiceChooser />
       </Section>
 
       <Section icon="🔄" title={t.settings.sync}>

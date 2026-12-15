@@ -1,13 +1,20 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
 
 from app.api.deps import DbDep, UserDep
 from app.assistant.llm import Extractor, get_extractor
-from app.assistant.schemas import StartVoiceSession, TranscriptionOut, VoiceReply, VoiceTurn
+from app.assistant.schemas import (
+    SpeakIn,
+    StartVoiceSession,
+    TranscriptionOut,
+    VoiceReply,
+    VoiceTurn,
+)
 from app.assistant.service import VoiceAssistant
 from app.assistant.transcribe import Transcriber, get_transcriber
+from app.assistant.tts import Synthesizer, get_synthesizer
 from app.config import get_settings
 from app.errors import AppError
 
@@ -35,6 +42,24 @@ async def transcribe(
         data, audio.filename or "audio.m4a", audio.content_type or "audio/m4a", language
     )
     return TranscriptionOut(text=text.strip())
+
+
+@router.post(
+    "/speak",
+    response_class=Response,
+    responses={200: {"content": {"audio/wav": {}}, "description": "WAV, 24 kHz mono 16-bit"}},
+)
+async def speak(
+    body: SpeakIn,
+    _: UserDep,
+    synthesizer: Annotated[Synthesizer, Depends(get_synthesizer)],
+) -> Response:
+    """Online voice (Groq Orpheus, English model). The app uses it only when the user picked
+    it and is online; otherwise it speaks with the phone's own voice."""
+    settings = get_settings()
+    text = body.text.strip()[: settings.tts_max_chars]
+    audio = await synthesizer(text, body.voice or settings.groq_tts_default_voice)
+    return Response(content=audio, media_type="audio/wav", headers={"Cache-Control": "no-store"})
 
 
 @router.post("/sessions", response_model=VoiceTurn)

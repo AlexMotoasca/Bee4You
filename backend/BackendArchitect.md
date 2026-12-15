@@ -339,6 +339,7 @@ Rules:
 | `GET /v1/apiaries/nearby?lat&lng&radius` | PostGIS query (optional) | later |
 | `GET /v1/conflicts` / `POST /v1/conflicts/{id}/resolve` | Conflict review | 3 |
 | `POST /v1/voice/transcribe` | Groq Whisper speech-to-text (multipart `audio`, optional `language`) | 4 |
+| `POST /v1/voice/speak` | Online voice: `{ text ≤ 1000 (700 spoken), voice? }` → `audio/wav` (Groq `canopylabs/orpheus-v1-english`; voices autumn, diana, hannah (default), austin, daniel, troy). Text split ≤ 200 chars at sentences, pieces generated in parallel, WAVs merged (`app/assistant/tts.py`). English model: Romanian is read with an accent, the user chooses it knowingly. 503 `assistant_unavailable` on Groq failure. | 4 |
 | `POST /v1/voice/sessions` | Start a voice entry | 4 |
 | `GET /v1/voice/sessions/{thread_id}` | Repeat the pending question (app restarted mid-conversation) | 4 |
 | `POST /v1/voice/sessions/{thread_id}/reply` | Answer a question / confirm | 4 |

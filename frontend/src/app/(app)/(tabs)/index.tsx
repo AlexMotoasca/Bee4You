@@ -13,6 +13,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { useSyncSummary } from '@/features/sync/sync';
 import { usePendingVoiceNotes } from '@/features/voice/pendingNotes';
 import { format, useI18n } from '@/i18n';
+import { feedback } from '@/lib/feedback';
 import { colors, font, radius, space, touch } from '@/theme/tokens';
 
 /**
@@ -106,7 +107,10 @@ export default function HomeScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t.voice.title}
-          onPress={() => router.push('/voice')}
+          onPress={() => {
+            feedback.heavy();
+            router.push('/voice');
+          }}
           style={({ pressed }) => [styles.mic, pressed && { backgroundColor: colors.primaryPressed }]}
         >
           <Text style={styles.micIcon}>🎤</Text>
