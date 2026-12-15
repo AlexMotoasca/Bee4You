@@ -3,14 +3,15 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { SyncBadge } from '@/components/SyncBadge';
-import { BigButton, Field, ListRow, Loading, Muted, Screen } from '@/components/ui';
+import { Field, Loading, Muted, Screen } from '@/components/ui';
 import { useApiaries } from '@/features/apiaries/apiaries';
+import { ApiaryGrid } from '@/features/apiaries/ApiaryGrid';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useSyncSummary } from '@/features/sync/sync';
-import { format, useI18n } from '@/i18n';
+import { useI18n } from '@/i18n';
 import { space } from '@/theme/tokens';
 
-/** Home: searchable apiary list. Works fully offline (FrontendArchitect.md §6). */
+/** Apiaries tab: searchable 2-column widgets. Works fully offline (FrontendArchitect.md §6). */
 export default function ApiaryListScreen() {
   const { t } = useI18n();
   const { data: apiaries, isLoading } = useApiaries();
@@ -49,20 +50,15 @@ export default function ApiaryListScreen() {
       ) : filtered.length === 0 ? (
         <Muted>{t.apiaries.noSearchResults}</Muted>
       ) : (
-        filtered.map((a) => (
-          <ListRow
-            key={a.id}
-            title={a.name}
-            subtitle={t.apiaries.kinds[a.kind] ?? a.kind}
-            right={
-              a.colony_count === 1 ? t.apiaries.hivesOne : format(t.apiaries.hives, { n: a.colony_count })
-            }
-            onPress={() => router.push({ pathname: '/apiaries/[apiaryId]', params: { apiaryId: a.id } })}
-          />
-        ))
+        <ApiaryGrid
+          apiaries={filtered}
+          onOpen={(apiaryId) => router.push({ pathname: '/apiaries/[apiaryId]', params: { apiaryId } })}
+          onAdd={() => router.push('/apiaries/new')}
+        />
       )}
-
-      <BigButton label={`+ ${t.apiaries.add}`} onPress={() => router.push('/apiaries/new')} />
+      {apiaries.length === 0 && !isLoading && (devOfflineMode || hasSynced) ? (
+        <ApiaryGrid apiaries={[]} onOpen={() => {}} onAdd={() => router.push('/apiaries/new')} />
+      ) : null}
     </Screen>
   );
 }

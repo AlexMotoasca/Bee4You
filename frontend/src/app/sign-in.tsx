@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
 
+import { BrandMark } from '@/components/brand/Logo';
 import { BigButton, Card, ErrorText, Field, Muted, Screen } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useI18n } from '@/i18n';
-import { colors, font, radius, shadow, space } from '@/theme/tokens';
+import { colors, font, radius, space } from '@/theme/tokens';
 
 export default function SignInScreen() {
   const { t } = useI18n();
@@ -39,11 +40,10 @@ export default function SignInScreen() {
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen>
         <View style={styles.hero}>
-          {/* Swap this placeholder badge with <Image source={...} /> when your logo is ready */}
-          <View style={styles.logoMark}>
-            <Text style={styles.logoGlyph}>⬡</Text>
-          </View>
-          <Text style={styles.brand}>{t.appName}</Text>
+          <BrandMark size={96} />
+          <Text style={styles.brand}>
+            Bee<Text style={styles.brandFour}>4</Text>You
+          </Text>
           <Text style={styles.tagline}>{t.auth.title}</Text>
         </View>
 
@@ -113,28 +113,13 @@ const styles = StyleSheet.create({
     marginBottom: space.md,
     gap: space.xs,
   },
-  logoMark: {
-    width: 72,
-    height: 72,
-    borderRadius: radius.xl,
-    backgroundColor: colors.primarySoft,
-    borderWidth: 2,
-    borderColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: space.sm,
-    ...shadow,
-  },
-  logoGlyph: {
-    fontSize: 36,
-    color: colors.primaryPressed,
-  },
   brand: {
     fontSize: font.huge,
     fontWeight: '800',
     color: colors.text,
     letterSpacing: -0.5,
   },
+  brandFour: { color: colors.primaryPressed },
   tagline: {
     fontSize: font.body,
     color: colors.textMuted,

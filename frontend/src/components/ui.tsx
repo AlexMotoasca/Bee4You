@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { feedback } from '@/lib/feedback';
 import { colors, font, radius, shadow, space, touch } from '@/theme/tokens';
 
 export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
@@ -123,7 +124,11 @@ export function BigButton({ label, onPress, variant = 'primary', disabled, busy 
       accessibilityLabel={label}
       accessibilityState={{ disabled: !!inactive, busy: !!busy }}
       disabled={inactive}
-      onPress={onPress}
+      onPress={() => {
+        if (variant === 'danger') feedback.warning();
+        else feedback.press();
+        onPress();
+      }}
       style={({ pressed }) => [
         styles.button,
         variant === 'primary' && styles.buttonPrimary,
@@ -213,7 +218,10 @@ export function Choice<T extends string>({
               key={o.value}
               accessibilityRole="radio"
               accessibilityState={{ selected }}
-              onPress={() => onChange(o.value)}
+              onPress={() => {
+                feedback.select();
+                onChange(o.value);
+              }}
               style={({ pressed }) => [
                 styles.chip,
                 selected && styles.chipSelected,
@@ -243,7 +251,14 @@ export function ListRow({
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : undefined}
-      onPress={onPress}
+      onPress={
+        onPress
+          ? () => {
+              feedback.select();
+              onPress();
+            }
+          : undefined
+      }
       disabled={!onPress}
       style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
     >

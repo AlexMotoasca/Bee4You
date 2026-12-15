@@ -42,9 +42,9 @@ export default function ApiaryLocationScreen() {
   }
 
   return (
-    <Screen>
+    <Screen scroll={false}>
       <Stack.Screen options={{ title: `${t.map.location} · ${apiary.name}` }} />
-      <LocationPicker value={current} onChange={setPicked} others={others} height={380} />
+      <LocationPicker value={current} onChange={setPicked} others={others} fill />
       {error ? <ErrorText>{error}</ErrorText> : null}
       <BigButton label={t.common.save} onPress={save} busy={busy} disabled={!picked} />
     </Screen>

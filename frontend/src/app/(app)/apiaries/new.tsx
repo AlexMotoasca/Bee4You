@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
-import { LocationPicker } from '@/components/maps/LocationPicker';
+import { LocationField } from '@/components/maps/LocationField';
 import { BigButton, Choice, ErrorText, Field, Screen, SectionTitle } from '@/components/ui';
 import {
   APIARY_KINDS,
@@ -71,7 +71,7 @@ export default function NewApiaryScreen() {
         options={APIARY_KINDS.map((k) => ({ value: k, label: t.apiaries.kinds[k] }))}
       />
       <SectionTitle>{`${t.map.location} (${t.common.optional})`}</SectionTitle>
-      <LocationPicker
+      <LocationField
         value={location}
         onChange={setLocation}
         others={existing.flatMap((a) => pointOf(a) ?? [])}

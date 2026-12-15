@@ -2,7 +2,8 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ApiariesMap } from '@/components/maps/ApiariesMap';
-import { BigButton, ListRow, Loading, Muted, Screen, SectionTitle } from '@/components/ui';
+import { HiveGrid } from '@/features/colonies/HiveGrid';
+import { BigButton, Loading, Muted, Screen, SectionTitle } from '@/components/ui';
 import { pointOf, useApiary } from '@/features/apiaries/apiaries';
 import { useColoniesAt } from '@/features/colonies/colonies';
 import { useI18n } from '@/i18n';
@@ -66,24 +67,12 @@ export default function ApiaryScreen() {
         onPress={openLocation}
       />
 
-      <SectionTitle>{t.colonies.hivesHere}</SectionTitle>
-      {colonies.length === 0 ? (
-        <Muted>{t.colonies.empty}</Muted>
-      ) : (
-        colonies.map((c) => (
-          <ListRow
-            key={c.id}
-            title={c.label}
-            subtitle={c.status === 'active' ? null : t.colonies.statuses[c.status]}
-            right={c.number !== null ? `#${c.number}` : null}
-            onPress={() => router.push({ pathname: '/colonies/[colonyId]', params: { colonyId: c.id } })}
-          />
-        ))
-      )}
-
-      <BigButton
-        label={`+ ${t.colonies.add}`}
-        onPress={() => router.push({ pathname: '/colonies/new', params: { apiaryId } })}
+      <SectionTitle>{`${t.colonies.hivesHere} · ${colonies.length}`}</SectionTitle>
+      {colonies.length === 0 ? <Muted>{t.colonies.empty}</Muted> : null}
+      <HiveGrid
+        colonies={colonies}
+        apiaryId={apiaryId}
+        onAdd={() => router.push({ pathname: '/colonies/new', params: { apiaryId } })}
       />
     </Screen>
   );

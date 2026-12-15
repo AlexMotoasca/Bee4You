@@ -2,8 +2,16 @@ import { router, Tabs } from 'expo-router';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { HiveIcon } from '@/components/brand/HiveIcon';
+import { Logo } from '@/components/brand/Logo';
 import { useI18n } from '@/i18n';
+import { feedback } from '@/lib/feedback';
 import { colors, font, radius, space, touch } from '@/theme/tokens';
+
+/** Colour emoji tab icon: full when selected, faded otherwise. */
+function TabEmoji({ emoji, focused }: { emoji: string; focused: boolean }) {
+  return <Text style={{ fontSize: font.large, opacity: focused ? 1 : 0.45 }}>{emoji}</Text>;
+}
 
 export default function TabsLayout() {
   const { t } = useI18n();
@@ -12,6 +20,7 @@ export default function TabsLayout() {
 
   return (
     <Tabs
+      screenListeners={{ tabPress: () => feedback.select() }}
       screenOptions={{
         headerStyle: { backgroundColor: '#FFF7E0' },
         headerShadowVisible: false,
@@ -21,10 +30,13 @@ export default function TabsLayout() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t.settings.title}
-            onPress={() => router.push('/settings')}
+            onPress={() => {
+              feedback.select();
+              router.push('/settings');
+            }}
             style={({ pressed }) => [styles.profileButton, pressed && styles.profileButtonPressed]}
           >
-            <Text style={styles.profileIcon}>⚙</Text>
+            <Text style={styles.profileIcon}>⚙️</Text>
           </Pressable>
         ),
         tabBarStyle: {
@@ -45,21 +57,22 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: t.map.title,
-          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: font.large }}>◎</Text>,
+          headerTitle: () => <Logo size={30} />,
+          tabBarIcon: ({ focused }) => <TabEmoji emoji="🗺️" focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="list"
         options={{
           title: t.apiaries.title,
-          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: font.large }}>⬡</Text>,
+          tabBarIcon: ({ focused }) => <HiveIcon size={22} dim={!focused} />,
         }}
       />
       <Tabs.Screen
         name="colonies"
         options={{
           title: t.colonies.title,
-          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: font.large }}>🐝</Text>,
+          tabBarIcon: ({ focused }) => <TabEmoji emoji="🐝" focused={focused} />,
         }}
       />
     </Tabs>

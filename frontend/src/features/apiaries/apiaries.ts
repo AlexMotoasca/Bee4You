@@ -17,6 +17,9 @@ export type ApiaryRow = {
   lng: number | null;
   notes: string | null;
   colony_count: number;
+  /** Newest note / treatment / harvest at this apiary (ISO-ish text), or null. */
+  last_activity: string | null;
+  created_at: string | null;
 };
 
 /** Hives currently at an apiary = open placements of non-deleted colonies. */
@@ -25,7 +28,17 @@ const COLONY_COUNT = `(SELECT count(*) FROM colony_placements p
   WHERE p.apiary_id = a.id AND p.ended_at IS NULL AND p.deleted_at IS NULL
     AND c.deleted_at IS NULL)`;
 
-const APIARY_COLUMNS = `a.id, a.name, a.kind, a.notes, a.lat, a.lng, ${COLONY_COUNT} AS colony_count`;
+/** max() over three scalar subqueries; '' stands in for "none" so one NULL does not hide the rest. */
+const LAST_ACTIVITY = `nullif(max(
+    coalesce((SELECT max(replace(n.noted_at, ' ', 'T')) FROM colony_notes n
+               WHERE n.apiary_id = a.id AND n.deleted_at IS NULL), ''),
+    coalesce((SELECT max(replace(t.treated_at, ' ', 'T')) FROM treatments t
+               WHERE t.apiary_id = a.id AND t.deleted_at IS NULL), ''),
+    coalesce((SELECT max(replace(h.harvested_at, ' ', 'T')) FROM harvests h
+               WHERE h.apiary_id = a.id AND h.deleted_at IS NULL), '')), '')`;
+
+const APIARY_COLUMNS = `a.id, a.name, a.kind, a.notes, a.lat, a.lng, a.created_at, ${COLONY_COUNT} AS colony_count,
+  ${LAST_ACTIVITY} AS last_activity`;
 
 export function useApiaries() {
   return useQuery<ApiaryRow>(

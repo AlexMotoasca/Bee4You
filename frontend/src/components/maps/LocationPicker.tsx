@@ -24,13 +24,15 @@ type Props = {
   /** Other pins to show for orientation (e.g. the user's other apiaries). */
   others?: GeoPoint[];
   height?: number;
+  /** Take all the space the parent gives (full-screen picker) instead of a fixed height. */
+  fill?: boolean;
 };
 
 /**
  * Pick where an apiary is: tap the map, or use the phone's GPS.
  * Works offline for GPS; the map background needs signal (or a downloaded area).
  */
-export function LocationPicker({ value, onChange, others = [], height = 320 }: Props) {
+export function LocationPicker({ value, onChange, others = [], height = 320, fill }: Props) {
   const { t } = useI18n();
   const camera = useRef<CameraRef>(null);
   const [view] = useState(() => initialView(value ? [value] : others));
@@ -69,8 +71,8 @@ export function LocationPicker({ value, onChange, others = [], height = 320 }: P
   }
 
   return (
-    <View style={styles.wrap}>
-      <View style={[styles.mapBox, { height }]}>
+    <View style={[styles.wrap, fill && styles.fill]}>
+      <View style={[styles.mapBox, fill ? styles.fill : { height }]}>
         <Map
           style={styles.map}
           mapStyle={env.mapStyleUrl}
@@ -110,6 +112,7 @@ export function LocationPicker({ value, onChange, others = [], height = 320 }: P
 
 const styles = StyleSheet.create({
   wrap: { gap: 12 },
+  fill: { flex: 1 },
   mapBox: {
     borderRadius: radius.md,
     overflow: 'hidden',

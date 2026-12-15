@@ -284,6 +284,71 @@ Rules:
 
 Hives should get a `number`: voice matches "stupul 12" by number first, then by label.
 
+### 6.1 Feature catalogue (what the app should do)
+
+The checklist of everything a beekeeper should be able to do. Check every new prompt against it; keep the status column honest.
+Legend: ✅ built · 🟡 partly built · ⬜ planned. **P1** = next up, **P2** = soon, **P3** = later.
+
+**Design principle (user decision 2026-12-15): intuitive and minimalist.** No feature gets special visual treatment (no warning banners or traffic-light colours for the queen); one neutral style for all quick actions; show less, let the history hold the detail. Every tap gives a short vibration (`src/lib/feedback.ts`).
+
+**Apiaries (stupine)**
+
+| Feature | Status | Prio | Notes |
+| --- | --- | --- | --- |
+| Map home with all apiary pins, swipe-left apiary panel | ✅ | — | OpenFreeMap tiles; long-press map → new apiary there |
+| Apiaries as **square widgets, 2 columns** (name, hive count, location badge, last activity) | ✅ | — | Apiaries tab + side panel; same drawn hive icon for all (`HiveIcon`) |
+| **Apiary colour** (fixed by creation order, `features/apiaries/colors.ts`) on apiary tiles and on every hive tile/icon | ✅ | — | Hives tab has colour chips that also filter by apiary |
+| Create / edit / delete apiary, set location (map tap or GPS) | ✅ | — | The map picker never sits inside a scroll view (full-screen modal), so pinch-zoom works |
+| Apiary page: hives as a **grid of hive tiles** | ✅ | — | Tile shows name, number, last visit; grey if dead/sold |
+| **Smart harvest mark** on hive icons: ✅ harvested today; 🍯 "ready to harvest?" in season (May–Aug) when not harvested for ≥ 14 days | ✅ | — | Rule of thumb in `harvestState()` (`when.ts`), not a measurement |
+| Apiary summary: hives count, last visit, honey harvested this year | ⬜ | P2 | Computed locally from synced tables |
+| Offline map areas | ⬜ | P3 | MapLibre offline packs |
+
+**Hives (stupi)**
+
+| Feature | Status | Prio | Notes |
+| --- | --- | --- | --- |
+| Hive page with a visual header (hive drawing, number, status, queen year) | ✅ | — | |
+| Quick inspection buttons: queen seen / not seen, temperament (calm / nervous / aggressive) | ✅ | — | One tap → a `colony_notes` row for today; all buttons look the same |
+| Compact "last time" summary: queen, treatment, harvest, temperament | ✅ | — | Plain rows, no warnings |
+| Move hive to another apiary | ✅ | — | |
+| History timeline (placements, treatments, harvests, notes) | ✅ | — | |
+| Quick treatment and harvest from the hive page (💊 / 🍯 buttons → short forms) | ✅ | — | Recent products as chips, amount, unit; "Or say it 🎤" switches to voice |
+| Note with free text (manual) | ⬜ | P1 | |
+| Inspection checklist (brood, frames of bees, stores, queen cells, disease) | ⬜ | P2 | Needs new backend columns or structured note text |
+| Feeding log (syrup / fondant) | ⬜ | P2 | Could reuse inventory "used" + note |
+| Swarm / split / merge events | ⬜ | P3 | `status = merged`, new colony from split |
+| Queen info: marked, origin | 🟡 | P3 | `queen_year` exists and is shown as text |
+| Photos of frames | ⬜ | P3 | Needs Supabase Storage |
+
+**Voice**
+
+| Feature | Status | Prio | Notes |
+| --- | --- | --- | --- |
+| Tap-to-talk (or hold), Romanian recognition, assistant questions, read-back, confirm | ✅ | — | Groq backend |
+| Pending voice notes when offline, processed later | ✅ | — | |
+| Voice questions about history ("când am tratat ultima dată stupul 3?") | ⬜ | P3 | Phase 5 |
+
+**Inventory & season**
+
+| Feature | Status | Prio | Notes |
+| --- | --- | --- | --- |
+| Inventory stock view (products, quantity left) | ⬜ | P1 | Backend live |
+| Inventory purchase / used forms | ⬜ | P1 | |
+| Season dashboard: honey per apiary, treatments due | ⬜ | P2 | |
+| Treatment reminders (local notifications) | ⬜ | P3 | e.g. second oxalic dose after 7 days |
+| Export / report for the vet / ANSVSA register (PDF/CSV) | ⬜ | P3 | Treatments register is a legal requirement |
+
+**App & settings**
+
+| Feature | Status | Prio | Notes |
+| --- | --- | --- | --- |
+| Settings with profile card, stats (apiaries, hives), grouped sections with icons | ✅ | — | Language, sync, app, account |
+| Logo / brand mark (hexagon + bee), honeycomb graphics | ✅ | — | Pure React Native views (no SVG library) |
+| Sync screen with conflict review | 🟡 | P2 | Rejections shown in Settings; review endpoints not built |
+| Dark / high-sun contrast mode | ⬜ | P3 | |
+| Weather at the apiary (flight conditions) | ⬜ | P3 | Free API, cached |
+
 ---
 
 ## 7. Field UX rules (gloves, sun, bees)

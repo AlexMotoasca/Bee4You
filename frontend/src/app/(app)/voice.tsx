@@ -1,4 +1,5 @@
 import { useQuery } from '@powersync/react-native';
+import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -26,8 +27,11 @@ import { colors, font, radius, space } from '@/theme/tokens';
 
 type Params = { colonyId?: string; apiaryId?: string; noteId?: string };
 
+/** Pressed at least this long = hold-to-talk (send on release); shorter = tap (tap again to send). */
+const HOLD_MS = 600;
+
 /**
- * Push-to-talk voice entry (FrontendArchitect.md §9). Hold the button, speak, release.
+ * Voice entry (FrontendArchitect.md §9). Tap the button, speak, tap again (or hold and release).
  * The assistant asks for anything missing, reads the entry back, and saves only on "da".
  * No signal / assistant down -> the words are kept as a pending voice note.
  */
@@ -52,18 +56,22 @@ export default function VoiceScreen() {
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
-  const pressing = useRef(false);
+  /** True from the start of listening until we stop and send. */
+  const talking = useRef(false);
+  const pressedAt = useRef(0);
   const starting = useRef<Promise<RecognitionResult | null> | null>(null);
   const [offlineModelHint, setOfflineModelHint] = useState(false);
 
   const recognizer = useRecognizer((text) => dispatch({ type: 'heard', text }));
 
+  // Only when leaving the screen: stop the mic and the voice.
+  const cancelRecognizer = recognizer.cancel;
   useEffect(
     () => () => {
-      recognizer.cancel();
+      cancelRecognizer();
       stopSpeaking();
     },
-    [recognizer],
+    [cancelRecognizer],
   );
 
   const handleTurn = useCallback(
@@ -140,25 +148,11 @@ export default function VoiceScreen() {
     return `${t.common.error}${result.detail ? ` (${result.detail})` : ''}`;
   }
 
-  async function onPressIn() {
-    const phase = stateRef.current.phase;
-    if (phase === 'thinking' || phase === 'finished' || phase === 'savedForLater') return;
-    pressing.current = true;
-    stopSpeaking();
-    dispatch({ type: 'listen' });
-    starting.current = recognizer.start(locale, hints);
-    const failed = await starting.current;
-    if (failed && !failed.ok) {
-      pressing.current = false;
-      dispatch({ type: 'recognitionFailed', message: explain(failed) });
-      void vibrate('not_understood');
-    }
-  }
-
-  async function onPressOut() {
-    if (!pressing.current) return;
-    pressing.current = false;
-    await starting.current; // released before the recognizer finished starting
+  /** Stop listening and send what was heard. */
+  async function finishTalking() {
+    if (!talking.current) return;
+    talking.current = false;
+    await starting.current; // stopped before the recognizer finished starting
     const result = await recognizer.stop();
     if (result.ok) {
       setOfflineModelHint(false);
@@ -167,6 +161,35 @@ export default function VoiceScreen() {
       dispatch({ type: result.reason === 'nothing' ? 'nothingHeard' : 'recognitionFailed', message: explain(result) });
       void vibrate('not_understood');
     }
+  }
+
+  /**
+   * Tap = start, tap again = send (easy with gloves). Holding also works: release = send.
+   */
+  async function onPressIn() {
+    if (talking.current) {
+      await finishTalking();
+      return;
+    }
+    const phase = stateRef.current.phase;
+    if (phase === 'thinking' || phase === 'finished' || phase === 'savedForLater') return;
+    talking.current = true;
+    pressedAt.current = Date.now();
+    stopSpeaking();
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    dispatch({ type: 'listen' });
+    starting.current = recognizer.start(locale, hints);
+    const failed = await starting.current;
+    if (failed && !failed.ok) {
+      talking.current = false;
+      dispatch({ type: 'recognitionFailed', message: explain(failed) });
+      void vibrate('not_understood');
+    }
+  }
+
+  async function onPressOut() {
+    // A short tap keeps listening; a long hold sends on release.
+    if (talking.current && Date.now() - pressedAt.current >= HOLD_MS) await finishTalking();
   }
 
   const { phase, log, heard, problem, lastTurn } = state;
